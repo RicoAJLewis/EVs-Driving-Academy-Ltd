@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useBannerPhase } from "@/hooks/useBannerPhase";
 import { useCursorParallax } from "@/hooks/useCursorParallax";
+import { siteConfig } from "@/lib/site-config";
 import { CursorGlow } from "./CursorGlow";
 import { HeroContent } from "./HeroContent";
 import { HeroAuthLink } from "./HeroAuthLink";
@@ -39,7 +40,7 @@ export function HeroBanner({ locationUrl }: HeroBannerProps) {
         overflow: "hidden",
         backgroundColor: "#08111d"
       }}
-      aria-label="EVs Driving Academy introduction"
+      aria-label={`${siteConfig.shortName} introduction`}
       {...handlers}
     >
       <HeroMenu

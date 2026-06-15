@@ -1,31 +1,27 @@
 import type { Metadata } from "next";
 import { AcademyProvider } from "@/components/academy/AcademyProvider";
 import { StudentChatWidget } from "@/components/chat/StudentChatWidget";
+import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
-const siteUrl = "https://evsdrivingacademy.com";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "EVs Driving Academy Ltd",
-  description:
-    "Professional driving lessons designed to help you become road-ready, safe, and confident.",
+  metadataBase: new URL(siteConfig.urls.production),
+  title: siteConfig.businessName,
+  description: siteConfig.description,
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "EVs Driving Academy Ltd",
-    description:
-      "Professional driving lessons designed to help you become road-ready, safe, and confident.",
-    url: siteUrl,
-    siteName: "EVs Driving Academy Ltd",
+    title: siteConfig.businessName,
+    description: siteConfig.description,
+    url: siteConfig.urls.production,
+    siteName: siteConfig.businessName,
     type: "website"
   },
   twitter: {
     card: "summary_large_image",
-    title: "EVs Driving Academy Ltd",
-    description:
-      "Professional driving lessons designed to help you become road-ready, safe, and confident."
+    title: siteConfig.businessName,
+    description: siteConfig.description
   }
 };
 

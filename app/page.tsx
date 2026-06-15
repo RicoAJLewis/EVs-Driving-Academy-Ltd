@@ -5,6 +5,7 @@ import { AboutSection } from "@/components/home/AboutSection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { setmoreReviews } from "@/lib/reviews-data";
+import { siteConfig } from "@/lib/site-config";
 
 function normalizeAboutCopy(content: string) {
   return content
@@ -33,12 +34,11 @@ async function getAboutParagraphs() {
 
 export default async function HomePage() {
   const aboutParagraphs = await getAboutParagraphs();
-  const locationUrl = "https://maps.app.goo.gl/G1Z8dtUL7MDdC5pr8?g_st=iw";
 
   return (
     <>
       <main>
-        <HeroBanner locationUrl={locationUrl} />
+        <HeroBanner locationUrl={siteConfig.location.url} />
         <AboutSection paragraphs={aboutParagraphs} />
         <ReviewsSection setmoreReviews={setmoreReviews} />
       </main>

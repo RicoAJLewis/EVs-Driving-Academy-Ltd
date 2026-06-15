@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getAcademyRedirectForRole } from "@/lib/academy-auth";
 import { getAcademyThumbnailUrl } from "@/lib/academy-media";
+import { siteConfig } from "@/lib/site-config";
 import { SkeletonAcademySections, SkeletonFeaturedVideo } from "@/components/ui/Skeleton";
 import { useAcademy } from "./AcademyProvider";
 import { AcademyPageLayout } from "./AcademyPageLayout";
@@ -74,7 +75,7 @@ export function AcademyLanding() {
     <AcademyPageLayout
       eyebrow="Learning Hub"
       title="EV Academy"
-      subtitle="Watch helpful driving tutorials, lesson previews, and road safety tips from EVs Driving Academy."
+      subtitle={`Watch helpful driving tutorials, lesson previews, and road safety tips from ${siteConfig.shortName}.`}
       actions={heroAction}
     >
       {!isReady ? (

@@ -9,12 +9,13 @@ import {
   type SiteReview
 } from "@/lib/reviews-data";
 import { normalizeUserRole } from "@/lib/academy-roles";
+import { siteConfig } from "@/lib/site-config";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import type { AcademyUser } from "@/types/academy";
 import { SkeletonReviewCard } from "@/components/ui/Skeleton";
 
 const ALL_REVIEWS_FILTER = "All Reviews";
-const WEBSITE_REVIEW_SOURCE = "EVs Driving Academy Ltd";
+const WEBSITE_REVIEW_SOURCE = siteConfig.businessName;
 const SETMORE_REVIEW_SOURCE = "Setmore";
 
 type ReviewFilter = typeof ALL_REVIEWS_FILTER | ReviewSource;
@@ -87,7 +88,7 @@ function getDisplayNameFromSessionUser(user: {
   return (
     metadataName.trim() ||
     user.email?.split("@")[0]?.replace(/[._-]+/g, " ") ||
-    "EV Academy Visitor"
+    `${siteConfig.shortName} Visitor`
   );
 }
 
@@ -106,7 +107,7 @@ function toSiteReview(row: SupabaseReviewRow): DisplayReview {
   return {
     id: row.id,
     userId: row.user_id,
-    name: row.reviewer_name?.trim() || "EV Academy Student",
+    name: row.reviewer_name?.trim() || `${siteConfig.shortName} Student`,
     rating: Math.min(Math.max(row.rating ?? 5, 1), 5),
     comment: row.comment?.trim() || "",
     source: normalizeReviewSource(row.source),
@@ -137,7 +138,7 @@ function normalizeReviewSource(source: unknown): ReviewSource {
 function normalizeSiteReview(review: SiteReview): SiteReview {
   return {
     ...review,
-    name: review.name?.trim() || "EV Academy Student",
+    name: review.name?.trim() || `${siteConfig.shortName} Student`,
     rating: Math.min(Math.max(Number(review.rating) || 5, 1), 5),
     comment: review.comment?.trim() || "",
     source: normalizeReviewSource(review.source)
@@ -560,7 +561,7 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
     setIsSubmitting(true);
     const reviewPayload = {
       user_id: currentUser.id,
-      reviewer_name: currentUser.name || currentUser.email || "EV Academy Student",
+      reviewer_name: currentUser.name || currentUser.email || `${siteConfig.shortName} Student`,
       rating,
       comment: comment.trim(),
       source: WEBSITE_REVIEW_SOURCE,
@@ -778,8 +779,8 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
               lineHeight: 1.82
             }}
           >
-            Read public Setmore feedback and reviews submitted by EVs Driving
-            Academy students through the website.
+            Read public {siteConfig.booking.provider || "booking"} feedback and reviews
+            submitted by {siteConfig.shortName} students through the website.
           </p>
         </motion.div>
 

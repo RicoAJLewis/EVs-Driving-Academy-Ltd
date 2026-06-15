@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { getAcademyThumbnailUrl } from "@/lib/academy-media";
+import { siteConfig } from "@/lib/site-config";
 import { AcademyProtected } from "./AcademyProtected";
 import { AcademyPageLayout } from "./AcademyPageLayout";
 import { AcademyVideoCard } from "./AcademyVideoCard";
@@ -51,7 +52,7 @@ export function VisitorDashboard() {
       <AcademyPageLayout
         eyebrow="Visitor Dashboard"
         title="EV Academy"
-        subtitle="Watch helpful driving tutorials, lesson previews, and road safety tips from EVs Driving Academy."
+        subtitle={`Watch helpful driving tutorials, lesson previews, and road safety tips from ${siteConfig.shortName}.`}
         actions={
           currentUser ? (
             <span

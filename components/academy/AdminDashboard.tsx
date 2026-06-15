@@ -12,6 +12,7 @@ import {
   isAdminRole,
   isOwnerRole
 } from "@/lib/academy-roles";
+import { siteConfig } from "@/lib/site-config";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import type {
   AcademySection,
@@ -2252,7 +2253,7 @@ export function AdminDashboard() {
                   {"☆".repeat(5 - Math.min(Math.max(review.rating ?? 5, 1), 5))}
                 </span>
                 <span style={mutedStyle}>
-                  Source: {review.source || "EVs Driving Academy Ltd"} ·{" "}
+                  Source: {review.source || siteConfig.businessName} ·{" "}
                   {review.created_at
                     ? new Date(review.created_at).toLocaleString()
                     : "No date"}
@@ -2313,7 +2314,7 @@ export function AdminDashboard() {
             Student Messages
           </h2>
           <p style={{ ...mutedStyle, margin: "0.45rem 0 0", lineHeight: 1.6 }}>
-            Private one-to-one conversations between students and EVs Driving Academy.
+            Private one-to-one conversations between students and {siteConfig.shortName}.
           </p>
         </div>
         <button type="button" onClick={() => void loadMessageThreads()} style={secondaryButtonStyle}>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { getAcademyRedirectForRole } from "@/lib/academy-auth";
+import { siteConfig } from "@/lib/site-config";
 import { useAcademy } from "./AcademyProvider";
 import { AcademyPageLayout } from "./AcademyPageLayout";
 
@@ -95,7 +96,7 @@ export function AcademyLogin() {
     <AcademyPageLayout
       eyebrow="Secure Access"
       title="Login to EV Academy"
-      subtitle="Access driving tutorials, lesson videos, and road safety content from EVs Driving Academy."
+      subtitle={`Access driving tutorials, lesson videos, and road safety content from ${siteConfig.shortName}.`}
     >
       <div
         style={{

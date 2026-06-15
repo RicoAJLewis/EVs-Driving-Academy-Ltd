@@ -2,6 +2,7 @@
 
 import { motion, type MotionStyle } from "framer-motion";
 import type { BannerPhase } from "@/hooks/useBannerPhase";
+import { siteConfig } from "@/lib/site-config";
 
 type HeroContentProps = {
   phase: BannerPhase;
@@ -14,6 +15,8 @@ export function HeroContent({
   reducedMotion,
   style
 }: HeroContentProps) {
+  const [firstLine, secondLineRest] = siteConfig.tagline.split(/\s+with\s+/i);
+  const secondLine = secondLineRest ? `with ${secondLineRest}` : "";
   const roadPlaneClassName = [
     "hero-copy-visible",
     "hero-road-plane",
@@ -88,11 +91,13 @@ export function HeroContent({
             }}
           >
             <span className="hero-road-line hero-road-line-far">
-              Learn to Drive
+              {firstLine || siteConfig.tagline}
             </span>
-            <span className="hero-road-line hero-road-line-near">
-              with Confidence
-            </span>
+            {secondLine ? (
+              <span className="hero-road-line hero-road-line-near">
+                {secondLine}
+              </span>
+            ) : null}
           </h1>
         </div>
       </div>

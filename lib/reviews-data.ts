@@ -1,4 +1,6 @@
-export type ReviewSource = "Setmore" | "EVs Driving Academy Ltd";
+import { siteConfig } from "./site-config";
+
+export type ReviewSource = "Setmore" | typeof siteConfig.businessName;
 
 export type SiteReview = {
   id: string;

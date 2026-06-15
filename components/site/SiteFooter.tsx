@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { siteConfig } from "@/lib/site-config";
+import { SocialLinks } from "./SocialLinks";
 
-const footerLinks = [
-  { label: "Home", href: "/" },
-  { label: "Academy", href: "/academy" },
-  { label: "Bookings", href: "https://evsdrivingacademy.setmore.com/", external: true }
-];
+const footerLinks = siteConfig.navigation.filter((link) =>
+  ["Home", "Academy", "Bookings", "About", "Reviews"].includes(link.label)
+);
 
 export function SiteFooter() {
   return (
@@ -38,11 +38,12 @@ export function SiteFooter() {
               letterSpacing: "0.04em"
             }}
           >
-            EVs Driving Academy Ltd
+            {siteConfig.businessName}
           </strong>
           <span style={{ fontSize: "0.95rem" }}>
-            Helping new drivers learn with confidence, clarity, and safe habits.
+            {siteConfig.description}
           </span>
+          <SocialLinks />
         </div>
 
         <nav

@@ -5,6 +5,7 @@ import { useReducedMotion } from "framer-motion";
 import type { MutableRefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { siteConfig } from "@/lib/site-config";
 
 type AboutSectionProps = {
   paragraphs: string[];
@@ -140,7 +141,7 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
                 textShadow: "0 10px 32px rgba(8,17,29,0.3)"
               }}
             >
-              About EVs Driving Academy
+              About {siteConfig.shortName}
             </h2>
 
             <div

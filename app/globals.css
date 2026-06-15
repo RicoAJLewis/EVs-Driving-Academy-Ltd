@@ -479,6 +479,19 @@ body {
   justify-self: end;
 }
 
+.site-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.site-social-links a {
+  color: #f6c15b;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .academy-admin-management-toolbar {
   display: grid;
   grid-template-columns: minmax(16rem, 1fr) auto;

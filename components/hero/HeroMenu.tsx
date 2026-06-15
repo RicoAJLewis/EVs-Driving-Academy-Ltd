@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { siteConfig } from "@/lib/site-config";
 
 type HeroMenuProps = {
   reducedMotion: boolean;
@@ -18,32 +19,21 @@ type MenuItem = {
   isActive?: (pathname: string) => boolean;
 };
 
-const menuItems: MenuItem[] = [
-  {
-    label: "Bookings",
-    href: "https://evsdrivingacademy.setmore.com/",
-    external: true
-  },
-  {
-    label: "Academy",
-    href: "/academy",
-    isActive: (pathname) => pathname.startsWith("/academy")
-  },
-  {
-    label: "About",
-    href: "/#about"
-  },
-  {
-    label: "Reviews",
-    href: "/#reviews"
-  }
-];
+const menuItems: MenuItem[] = siteConfig.navigation
+  .filter((item) => item.label !== "Home")
+  .map((item) => ({
+    ...item,
+    isActive:
+      item.href === "/academy"
+        ? (pathname: string) => pathname.startsWith("/academy")
+        : undefined
+  }));
 
 const softPulseEase = [0.22, 1, 0.36, 1] as const;
 
 export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
   const pathname = usePathname();
-  const logoSrc = "/images/logo/website-logo.png";
+  const logoSrc = siteConfig.branding.logo;
   const [isLogoHovered, setIsLogoHovered] = useState(false);
   const [heartbeatActive, setHeartbeatActive] = useState(!reducedMotion);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -200,7 +190,7 @@ export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
               />
               <Image
                 src={logoSrc}
-                alt="EVs Driving Academy Ltd logo"
+                alt={`${siteConfig.businessName} logo`}
                 width={168}
                 height={168}
                 className="relative h-16 w-auto drop-shadow-[0_12px_30px_rgba(8,17,29,0.35)] sm:h-20 lg:h-24"

@@ -1,6 +1,6 @@
-# EVs Driving Academy Mobile UX Guide
+# Reusable Website Mobile UX Guide
 
-Use this guide before making mobile UI changes to the EVs Driving Academy Ltd website.
+Use this guide before making mobile UI changes to a website built from this reusable Next.js starter template.
 
 ## Core Principles
 
@@ -9,7 +9,7 @@ Use this guide before making mobile UI changes to the EVs Driving Academy Ltd we
 - Avoid horizontal overflow at all viewport widths, especially 390px, 430px, and 768px.
 - Use generous tap targets. Interactive controls should generally be at least 44px tall.
 - Keep copy readable with comfortable line-height and controlled max-widths.
-- Prioritize the customer journey: Bookings, Academy, About, Reviews, Login/Profile, Location, and Chat should be easy to find.
+- Prioritize the customer journey: booking, services/academy content, about, reviews, login/profile, location, and chat should be easy to find when those features are enabled.
 
 ## Header And Navigation
 

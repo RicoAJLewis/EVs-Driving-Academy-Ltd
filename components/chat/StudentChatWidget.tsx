@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { formatAdminSenderLabel, isAdminRole } from "@/lib/academy-roles";
+import { siteConfig } from "@/lib/site-config";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { ChatMessage, ChatThread } from "@/types/academy";
@@ -400,7 +401,7 @@ export function StudentChatWidget() {
               </>
             ) : messages.length === 0 ? (
               <p className="student-chat-empty">
-                Send us a message and EVs Driving Academy will reply soon.
+                Send us a message and {siteConfig.shortName} will reply soon.
               </p>
             ) : (
               messages.map((message) => {
