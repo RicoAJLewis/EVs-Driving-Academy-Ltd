@@ -1,15 +1,16 @@
 "use client";
 
+import { useSite } from "@/components/Site";
+
 type CTAButtonsProps = {
   reducedMotion: boolean;
 };
 
-const bookingUrl =
-  "https://www.tiktok.com/link/v2?aid=1988&lang=en&scene=bio_url&target=https%3A%2F%2Fevsdrivingacademy.setmore.com%3Futm_source%3Dqr-code%26utm_medium%3Dsettings-share-bp";
 const whatsappUrl =
   "https://wa.me/18687270152?text=Hi%20EVs%20Driving%20Academy%2C%20I%E2%80%99d%20like%20to%20book%20a%20lesson.";
 
 export function CTAButtons({ reducedMotion }: CTAButtonsProps) {
+  const { booking: bookingUrl } = useSite();
   return (
     <div
       className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"

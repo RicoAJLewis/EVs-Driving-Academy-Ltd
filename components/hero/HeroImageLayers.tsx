@@ -1,5 +1,6 @@
 "use client";
 
+import {useSite} from "@/components/Site";
 import { motion, type MotionStyle } from "framer-motion";
 import type { BannerPhase } from "@/hooks/useBannerPhase";
 
@@ -14,6 +15,7 @@ export function HeroImageLayers({
   reducedMotion,
   imageStyle
 }: HeroImageLayersProps) {
+  const {photo} = useSite();
   const imageClassName = [
     "hero-layer-image",
     "hero-scene-visible",
@@ -39,7 +41,7 @@ export function HeroImageLayers({
         }}
       >
         <img
-          src="/images/landing-page/full_image.png"
+          src={photo || "/images/landing-page/full_image.png"} onError={e=>{if(!e.currentTarget.src.endsWith("/images/landing-page/full_image.png")) e.currentTarget.src="/images/landing-page/full_image.png"}}
           alt=""
           className={imageClassName}
           style={{

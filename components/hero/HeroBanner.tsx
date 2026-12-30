@@ -8,6 +8,7 @@ import { HeroContent } from "./HeroContent";
 import { HeroAuthLink } from "./HeroAuthLink";
 import { HeroImageLayers } from "./HeroImageLayers";
 import { HeroLocationLink } from "./HeroLocationLink";
+import {Board} from "@/components/Site";
 import { HeroMenu } from "./HeroMenu";
 
 type HeroBannerProps = {
@@ -73,6 +74,7 @@ export function HeroBanner({ locationUrl }: HeroBannerProps) {
         transition={{ duration: reducedMotion ? 0.3 : 0.7, ease: "easeOut" }}
       />
 
+      <Board />
       <HeroContent phase={phase} reducedMotion={reducedMotion} style={textStyle} />
       <CursorGlow active={interactive} glowStyle={glowStyle} />
     </section>

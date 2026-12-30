@@ -1,5 +1,6 @@
 "use client";
 
+import {useSite, defaultBooking} from "@/components/Site";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -21,7 +22,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   {
     label: "Bookings",
-    href: "https://evsdrivingacademy.setmore.com/",
+    href: defaultBooking,
     external: true
   },
   {
@@ -42,6 +43,7 @@ const menuItems: MenuItem[] = [
 const softPulseEase = [0.22, 1, 0.36, 1] as const;
 
 export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
+  const {booking} = useSite();
   const pathname = usePathname();
   const logoSrc = "/images/logo/website-logo.png";
   const [isLogoHovered, setIsLogoHovered] = useState(false);
@@ -233,7 +235,7 @@ export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
                 return (
                   <a
                     key={item.label}
-                    href={item.href}
+                    href={item.label === "Bookings" ? booking : item.href}
                     target="_blank"
                     rel="noreferrer"
                     className="hero-primary-nav-link"
@@ -247,7 +249,7 @@ export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
               return (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={item.label === "Bookings" ? booking : item.href}
                   className="hero-primary-nav-link"
                   style={linkStyle}
                 >
@@ -298,7 +300,7 @@ export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
                 return (
                   <a
                     key={item.label}
-                    href={item.href}
+                    href={item.label === "Bookings" ? booking : item.href}
                     target="_blank"
                     rel="noreferrer"
                     className="hero-mobile-menu-link"
@@ -313,7 +315,7 @@ export function HeroMenu({ reducedMotion, rightContent }: HeroMenuProps) {
               return (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={item.label === "Bookings" ? booking : item.href}
                   className="hero-mobile-menu-link"
                   data-active={isActive}
                   onClick={() => setMobileMenuOpen(false)}
