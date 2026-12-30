@@ -1,12 +1,15 @@
+"use client";
+import {useSite, defaultBooking} from "@/components/Site";
 import Link from "next/link";
 
 const footerLinks = [
   { label: "Home", href: "/" },
   { label: "Academy", href: "/academy" },
-  { label: "Bookings", href: "https://evsdrivingacademy.setmore.com/", external: true }
+  { label: "Bookings", href: defaultBooking, external: true }
 ];
 
 export function SiteFooter() {
+  const {booking} = useSite();
   return (
     <footer
       className="site-footer"
@@ -59,7 +62,7 @@ export function SiteFooter() {
             link.external ? (
               <a
                 key={link.label}
-                href={link.href}
+                href={link.label === "Bookings" ? booking : link.href}
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -73,7 +76,7 @@ export function SiteFooter() {
             ) : (
               <Link
                 key={link.label}
-                href={link.href}
+                href={link.label === "Bookings" ? booking : link.href}
                 style={{
                   color: "#eff6ff",
                   textDecoration: "none",

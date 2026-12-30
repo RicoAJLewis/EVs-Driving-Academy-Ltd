@@ -1,7 +1,9 @@
+import {getAboutParagraphs} from "@/lib/aboutCopy";
 import type { Metadata } from "next";
 import { AcademyProvider } from "@/components/academy/AcademyProvider";
 import { StudentChatWidget } from "@/components/chat/StudentChatWidget";
 import "./globals.css";
+import {Site} from "@/components/Site";
 
 const siteUrl = "https://evsdrivingacademy.com";
 
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
@@ -38,7 +40,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <AcademyProvider>
-          {children}
+          <Site original={await getAboutParagraphs()}>{children}</Site>
           <StudentChatWidget />
         </AcademyProvider>
       </body>

@@ -1,14 +1,11 @@
 "use client";
 
+import {useAbout} from "@/components/Site";
 import { useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { MutableRefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-type AboutSectionProps = {
-  paragraphs: string[];
-};
 
 function createParagraphRefSetter(
   paragraphRefs: MutableRefObject<Array<HTMLParagraphElement | null>>,
@@ -19,7 +16,8 @@ function createParagraphRefSetter(
   };
 }
 
-export function AboutSection({ paragraphs }: AboutSectionProps) {
+export function AboutSection() {
+  const {heading,paragraphs}=useAbout();
   const reducedMotion = useReducedMotion() ?? false;
   const sectionRef = useRef<HTMLElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -84,7 +82,7 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
       ctx.revert();
       ScrollTrigger.refresh();
     };
-  }, [paragraphs, reducedMotion]);
+  }, [heading, paragraphs, reducedMotion]);
 
   return (
     <section
@@ -119,7 +117,7 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
           padding: "5rem 0 5.25rem"
         }}
       >
-        <div className="about-section-grid">
+        <div className="about-section-grid" style={{overflowWrap:"anywhere"}}>
           <div
             style={{
               position: "relative",
@@ -140,7 +138,7 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
                 textShadow: "0 10px 32px rgba(8,17,29,0.3)"
               }}
             >
-              About EVs Driving Academy
+              {heading}
             </h2>
 
             <div

@@ -15,18 +15,14 @@ import { SkeletonReviewCard } from "@/components/ui/Skeleton";
 
 const ALL_REVIEWS_FILTER = "All Reviews";
 const WEBSITE_REVIEW_SOURCE = "EVs Driving Academy Ltd";
-const SETMORE_REVIEW_SOURCE = "Setmore";
+const GOOGLE_REVIEW_SOURCE = "Google";
 
 type ReviewFilter = typeof ALL_REVIEWS_FILTER | ReviewSource;
-
-type ReviewsSectionProps = {
-  setmoreReviews: SiteReview[];
-};
 
 const filterOptions: ReviewFilter[] = [
   ALL_REVIEWS_FILTER,
   WEBSITE_REVIEW_SOURCE,
-  SETMORE_REVIEW_SOURCE
+  GOOGLE_REVIEW_SOURCE
 ];
 
 const containerVariants = {
@@ -127,8 +123,8 @@ function normalizeReviewSource(source: unknown): ReviewSource {
 
   const normalizedSource = source.trim().toLowerCase();
 
-  if (normalizedSource.includes("setmore")) {
-    return SETMORE_REVIEW_SOURCE;
+  if (normalizedSource.includes("google")) {
+    return GOOGLE_REVIEW_SOURCE;
   }
 
   return WEBSITE_REVIEW_SOURCE;
@@ -268,7 +264,7 @@ function ReviewCard({
           width: "100%",
           height: "3px",
           background:
-            review.source === "Setmore"
+            review.source === "Google"
               ? "linear-gradient(90deg, rgba(246,193,91,0.9), rgba(127,193,255,0.25))"
               : "linear-gradient(90deg, rgba(127,193,255,0.7), rgba(246,193,91,0.32))"
         }}
@@ -343,7 +339,7 @@ function ReviewCard({
       >
         <div style={{ display: "grid", gap: "0.2rem" }}>
           <strong style={{ color: "#eff6ff", fontSize: "0.98rem" }}>
-            {review.name}
+            {review.profile ? <a href={review.profile} target="_blank" rel="noopener noreferrer">{review.name}</a> : review.name}
           </strong>
           {review.date ? (
             <span style={{ color: "rgba(239,246,255,0.58)", fontSize: "0.82rem" }}>
@@ -369,7 +365,7 @@ function ReviewCard({
             whiteSpace: "nowrap"
           }}
         >
-          Source: {review.source}
+          Source: {review.source === "Google" ? "Google Maps · Most relevant" : review.source}
         </span>
       </div>
       {canManage && !isEditing ? (
@@ -395,7 +391,15 @@ function ReviewCard({
   );
 }
 
-export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
+export function ReviewsSection() {
+  const [googleReviews,setGoogleReviews] = useState<SiteReview[]>([]);
+  useEffect(()=>{
+    const controller = new AbortController();
+    fetch("/api/google-reviews",{signal:controller.signal}).then(r=>r.json()).then(data=>{
+      if(Array.isArray(data)) setGoogleReviews(data);
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  },[]);
   const reducedMotion = useReducedMotion() ?? false;
   const [currentUser, setCurrentUser] = useState<AcademyUser | null>(null);
   const [websiteReviews, setWebsiteReviews] = useState<DisplayReview[]>([]);
@@ -434,7 +438,7 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
       return;
     }
 
-    setWebsiteReviews((reviewRows ?? []).map(toSiteReview));
+    setWebsiteReviews((reviewRows ?? []).filter(row=>!row.source?.toLowerCase().includes("setmore")).map(toSiteReview));
     setIsLoadingReviews(false);
   }, []);
 
@@ -497,13 +501,13 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
     };
   }, [loadWebsiteReviews]);
 
-  const normalizedSetmoreReviews = useMemo(
+  const normalizedGoogleReviews = useMemo(
     () =>
-      setmoreReviews.map((review): DisplayReview => ({
+      googleReviews.map((review): DisplayReview => ({
         ...normalizeSiteReview(review),
         userId: null
       })),
-    [setmoreReviews]
+    [googleReviews]
   );
 
   const allReviews = useMemo<DisplayReview[]>(() => {
@@ -512,9 +516,9 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
         ...normalizeSiteReview(review),
         userId: review.userId ?? null
       })),
-      ...normalizedSetmoreReviews
+      ...normalizedGoogleReviews
     ];
-  }, [normalizedSetmoreReviews, websiteReviews]);
+  }, [normalizedGoogleReviews, websiteReviews]);
 
   const filteredReviews = useMemo(() => {
     const normalizedFilter =
@@ -778,7 +782,7 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
               lineHeight: 1.82
             }}
           >
-            Read public Setmore feedback and reviews submitted by EVs Driving
+            Read public Google feedback and reviews submitted by EVs Driving
             Academy students through the website.
           </p>
         </motion.div>
@@ -801,6 +805,7 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
             </span>
           </div>
 
+          {activeFilter !== WEBSITE_REVIEW_SOURCE && <a href="https://maps.app.goo.gl/G1Z8dtUL7MDdC5pr8?g_st=iw" target="_blank" rel="noopener noreferrer">View reviews on Google Maps ↗</a>}
           <div className="reviews-filter-group" aria-label="Filter reviews by source">
             {filterOptions.map((option) => {
               const active = activeFilter === option;
@@ -940,7 +945,7 @@ export function ReviewsSection({ setmoreReviews }: ReviewsSectionProps) {
                   lineHeight: 1.7
                 }}
               >
-                No reviews are available for this source yet.
+                {activeFilter === GOOGLE_REVIEW_SOURCE ? "Open Google Maps above to read the academy’s reviews." : "No reviews are available for this source yet."}
               </p>
             )}
           </motion.div>

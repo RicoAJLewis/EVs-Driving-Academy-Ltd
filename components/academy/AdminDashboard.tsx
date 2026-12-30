@@ -30,7 +30,12 @@ import { AcademyProtected } from "./AcademyProtected";
 import { useAcademy } from "./AcademyProvider";
 import { AcademyVideoPlayer } from "./AcademyVideoPlayer";
 
+import { CarouselEditor, BackgroundEditor, AboutEditor } from "@/components/Site";
+
 type AdminTab =
+  | "carousel"
+  | "background"
+  | "about"
   | "overview"
   | "admins"
   | "sections"
@@ -112,6 +117,9 @@ type SupabaseErrorDetails = {
 
 const adminTabs: Array<{ id: AdminTab; label: string }> = [
   { id: "overview", label: "Overview" },
+  { id: "carousel", label: "Carousel" },
+  { id: "about", label: "About" },
+  { id: "background", label: "Background photo" },
   { id: "admins", label: "Admins" },
   { id: "sections", label: "Sections" },
   { id: "videos", label: "Videos / Playlists" },
@@ -2725,6 +2733,9 @@ export function AdminDashboard() {
           </div>
 
           {activeTab === "overview" ? renderOverview() : null}
+          {activeTab === "about" ? <AboutEditor /> : null}
+          {activeTab === "background" ? <BackgroundEditor /> : null}
+          {activeTab === "carousel" ? <CarouselEditor /> : null}
           {activeTab === "admins" ? renderAdmins() : null}
           {activeTab === "sections" ? renderSections() : null}
           {activeTab === "videos" ? renderVideos() : null}
