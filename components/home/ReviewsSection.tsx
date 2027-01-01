@@ -1,7 +1,8 @@
 "use client";
 
+import Script from "next/script";
 import Link from "next/link";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Quote, Star } from "lucide-react";
 import {
@@ -13,14 +14,12 @@ import { getSupabaseClient } from "@/lib/supabaseClient";
 import type { AcademyUser } from "@/types/academy";
 import { SkeletonReviewCard } from "@/components/ui/Skeleton";
 
-const ALL_REVIEWS_FILTER = "All Reviews";
 const WEBSITE_REVIEW_SOURCE = "EVs Driving Academy Ltd";
 const GOOGLE_REVIEW_SOURCE = "Google";
 
-type ReviewFilter = typeof ALL_REVIEWS_FILTER | ReviewSource;
+type ReviewFilter = typeof WEBSITE_REVIEW_SOURCE | typeof GOOGLE_REVIEW_SOURCE;
 
 const filterOptions: ReviewFilter[] = [
-  ALL_REVIEWS_FILTER,
   WEBSITE_REVIEW_SOURCE,
   GOOGLE_REVIEW_SOURCE
 ];
@@ -391,20 +390,59 @@ function ReviewCard({
   );
 }
 
+function GoogleReviews() {
+  const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const place = process.env.NEXT_PUBLIC_GOOGLE_PLACE_ID;
+  const host = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+
+  useEffect(() => {
+    if (status !== "loading") return;
+    const timer = window.setTimeout(() => setStatus("error"), 15000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  useEffect(() => {
+    const container = host.current;
+    if (!ready || !container || !place) return;
+    const details = document.createElement("gmp-place-details");
+    const request = document.createElement("gmp-place-details-place-request");
+    request.setAttribute("place", place);
+    details.style.width = "100%";
+    details.addEventListener("gmp-load", () => setStatus("loaded"));
+    details.addEventListener("gmp-error", () => setStatus("error"));
+    details.append(request, document.createElement("gmp-place-name"),
+      document.createElement("gmp-place-rating"), document.createElement("gmp-place-reviews"));
+    container.replaceChildren(details);
+    return () => details.remove();
+  }, [ready, place]);
+
+  if (!key || !place) return <p>Google reviews are currently unavailable.</p>;
+  return (
+    <>
+      <Script
+        id="academy-google-places"
+        src={`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places&v=weekly`}
+        onReady={() => setReady(true)}
+        onError={() => setStatus("error")}
+      />
+      <div role="status">
+        {status === "loading" && "Loading Google reviews…"}
+        {status === "error" && "Unable to load Google reviews. Please try again later."}
+      </div>
+      <div ref={host} />
+    </>
+  );
+}
+
 export function ReviewsSection() {
-  const [googleReviews,setGoogleReviews] = useState<SiteReview[]>([]);
-  useEffect(()=>{
-    const controller = new AbortController();
-    fetch("/api/google-reviews",{signal:controller.signal}).then(r=>r.json()).then(data=>{
-      if(Array.isArray(data)) setGoogleReviews(data);
-    }).catch(()=>{});
-    return ()=>controller.abort();
-  },[]);
+  const [googleOpened, setGoogleOpened] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
   const [currentUser, setCurrentUser] = useState<AcademyUser | null>(null);
   const [websiteReviews, setWebsiteReviews] = useState<DisplayReview[]>([]);
   const [activeFilter, setActiveFilter] =
-    useState<ReviewFilter>(ALL_REVIEWS_FILTER);
+    useState<ReviewFilter>(WEBSITE_REVIEW_SOURCE);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
@@ -501,34 +539,17 @@ export function ReviewsSection() {
     };
   }, [loadWebsiteReviews]);
 
-  const normalizedGoogleReviews = useMemo(
-    () =>
-      googleReviews.map((review): DisplayReview => ({
-        ...normalizeSiteReview(review),
-        userId: null
-      })),
-    [googleReviews]
-  );
-
   const allReviews = useMemo<DisplayReview[]>(() => {
     return [
       ...websiteReviews.map((review): DisplayReview => ({
         ...normalizeSiteReview(review),
         userId: review.userId ?? null
-      })),
-      ...normalizedGoogleReviews
+      }))
     ];
-  }, [normalizedGoogleReviews, websiteReviews]);
+  }, [websiteReviews]);
 
   const filteredReviews = useMemo(() => {
-    const normalizedFilter =
-      activeFilter === ALL_REVIEWS_FILTER
-        ? ALL_REVIEWS_FILTER
-        : normalizeReviewSource(activeFilter);
-
-    if (normalizedFilter === ALL_REVIEWS_FILTER) {
-      return allReviews;
-    }
+    const normalizedFilter = normalizeReviewSource(activeFilter);
 
     return allReviews.filter(
       (review) => normalizeReviewSource(review.source) === normalizedFilter
@@ -597,7 +618,7 @@ export function ReviewsSection() {
 
     setComment("");
     setRating(5);
-    setActiveFilter(ALL_REVIEWS_FILTER);
+    setActiveFilter(WEBSITE_REVIEW_SOURCE);
     await loadWebsiteReviews();
     setStatusMessage("Thank you. Your review has been published.");
   };
@@ -801,11 +822,10 @@ export function ReviewsSection() {
           <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
             <Stars rating={Math.round(averageRating)} />
             <span style={{ color: "rgba(239,246,255,0.76)", fontWeight: 700 }}>
-              {averageRating.toFixed(1)} average from {allReviews.length} reviews
+              {averageRating.toFixed(1)} average from {allReviews.length} website reviews
             </span>
           </div>
 
-          {activeFilter !== WEBSITE_REVIEW_SOURCE && <a href="https://maps.app.goo.gl/G1Z8dtUL7MDdC5pr8?g_st=iw" target="_blank" rel="noopener noreferrer">View reviews on Google Maps ↗</a>}
           <div className="reviews-filter-group" aria-label="Filter reviews by source">
             {filterOptions.map((option) => {
               const active = activeFilter === option;
@@ -814,7 +834,10 @@ export function ReviewsSection() {
                 <button
                   key={option}
                   type="button"
-                  onClick={() => setActiveFilter(option)}
+                  onClick={() => {
+                    if (option === GOOGLE_REVIEW_SOURCE) setGoogleOpened(true);
+                    setActiveFilter(option);
+                  }}
                   className="reviews-filter-button"
                   aria-pressed={active}
                 >
@@ -904,7 +927,12 @@ export function ReviewsSection() {
             variants={reducedMotion ? undefined : itemVariants}
             className="reviews-grid"
           >
-            {isLoadingReviews && websiteReviews.length === 0 ? (
+            {googleOpened && (
+              <div hidden={activeFilter !== GOOGLE_REVIEW_SOURCE} style={{ gridColumn: "1 / -1", minWidth: 0 }}>
+                <GoogleReviews />
+              </div>
+            )}
+            {activeFilter === GOOGLE_REVIEW_SOURCE ? null : isLoadingReviews && websiteReviews.length === 0 ? (
               <>
                 <SkeletonReviewCard />
                 <SkeletonReviewCard />
@@ -945,7 +973,7 @@ export function ReviewsSection() {
                   lineHeight: 1.7
                 }}
               >
-                {activeFilter === GOOGLE_REVIEW_SOURCE ? "Open Google Maps above to read the academy’s reviews." : "No reviews are available for this source yet."}
+                No reviews are available for this source yet.
               </p>
             )}
           </motion.div>
